@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libreta para joss</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Comic Sans MS';
+      background-color: #fefefe;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    
+    .portada {
+      width: min(340px, 86vw);
+      max-width: 340px;
+      height: auto;
+      min-height: 480px;
+      transform: scale(0.92);
+      transition: transform 0.18s ease;
+      background: repeating-linear-gradient(
+        0deg,
+        #800080,
+        #C7B8EA 30px,
+        #800080 30px,
+        #C7B8EA 60px
+      );
+      border: 10px solid #C7B8EA;
+      border-left: 60px solid #800080;
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      padding: 16px 18px;
+      margin: 20px;
+      cursor: pointer;
+    }
+
+    .titulo {
+      font-size: 2.1em;
+      color: #000000;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 4px;
+      margin-top: 10px;
+    }
+
+    .titulo span {
+      display: inline-block;
+      background-color: #C7B8EA;
+      border-radius: 10px;
+      padding: 5px 10px;
+      margin: 0 3px;
+      transform: rotate(-5deg);
+    }
+
+    .imagen {
+      width: 86px;
+      margin: 15px auto;
+      display: block;
+    }
+
+    .etiqueta {
+      width: calc(100% - 48px);
+      margin: 16px auto;
+      padding: 8px 12px;
+      min-height: 40px;
+      border: 2px solid pink;
+      border-radius: 10px;
+      background-color: white;
+      line-height: 1.2;
+      font-size: 1em;
+      color: #000000;
+      text-align: center;
+      white-space: normal;
+      word-wrap: break-word;
+    }
+
+    .decoracion {
+      position: absolute;
+      font-size: 2em;
+    }
+
+    .corazon {
+      color: #FFD700;
+    }
+
+    .estrella {
+      color: #aeefff;
+    }
+
+    .inferior {
+      position: absolute;
+      bottom: 20px;
+      right: 35px;
+      font-size: 0.9em;
+      color: #000000;
+    }
+
+  
+    #paginaInterior {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #ffffff;
+      z-index: 10;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 18px;
+      box-sizing: border-box;
+    }
+
+    .cuaderno-abierto {
+      display: flex;
+      width: min(640px, 70vw);
+      height: min(440px, 64vh);
+      max-height: 86vh;
+      box-shadow: 0px 14px 24px rgba(0,0,0,0.16);
+      border-radius: 10px;
+      overflow: hidden;
+      transform: scale(0.85);
+      transform-origin: center;
+    }
+
+    .hoja {
+      width: 50%;
+      height: 100%;
+      min-height: 220px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #fff,
+        #fff 25px,
+        #ffc0cb4d 25px,
+        #ffc0cb4d 26px
+      );
+      border-left: 8px solid #C7B8EA;
+      border-right: 8px solid #C7B8EA;
+      padding: 20px;
+      font-size: 1em;
+      color: #555;
+      overflow-y: auto;
+    }
+
+    .hoja textarea {
+      width: 100%;
+      height: calc(100% - 36px) !important;
+      box-sizing: border-box;
+      resize: vertical;
+      font-size: 1em;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .hoja h2 {
+      color: #800080;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .cerrar {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      background-color: white;
+      color: #800080;
+      border: 2px solid pink;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 1em;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    @media (max-width: 850px) {
+      .cuaderno-abierto {
+        flex-direction: column;
+        width: 90%;
+        height: auto;
+      }
+    /* Ajustes móviles adicionales */
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .portada { width: 92%; max-width: 360px; }
+      .titulo { font-size: 1.9em; }
+      .cuaderno-abierto { width: 110vw; height: auto; max-height: none; box-shadow: none; }
+      .hoja { width: 100%; padding: 12px; min-height: 160px; }
+      .hoja h2 { font-size: 1em; }
+      .hoja p { font-size: 0.95em; }
+      .hoja textarea { height: 220px !important; }
+      .navegacion { width: 95%; gap: 10px; }
+      .btn-nav { width: 48%; height: 44px; border-radius: 8px; font-size: 1.05em; }
+      .contador-paginas { margin-top: 6px; font-size: 0.85em; }
+      .cerrar { top: 10px; right: 12px; padding: 6px 10px; }
+    }
+
+      .hoja {
+        width: 100%;
+        height: 400px;
+      }
+    }
+      .pagina {
+        display: none;
+        width: 100%;
+        height: 100%;
+      }
+
+      .pagina.active {
+        display: flex;
+      }
+
+      .navegacion {
+        position: relative;
+        margin: 12px auto 0;
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        z-index: 60;
+      }
+
+      .btn-nav {
+        background-color: #C7B8EA;
+        color: #800080;
+        border: 2px solid #800080;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        font-size: 1.5em;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      }
+
+      .btn-nav:hover {
+        background-color: #800080;
+        color: white;
+        transform: scale(1.05);
+      }
+
+      .contador-paginas {
+        position: relative;
+        margin: 8px auto 0;
+        display: inline-block;
+        background-color: white;
+        color: #800080;
+        border: 2px solid pink;
+        border-radius: 20px;
+        padding: 5px 15px;
+        font-size: 0.9em;
+        font-weight: bold;
+        text-align: center;
+      }
+      .contenido {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        overflow: visible;
+      }
+      /* Animaciones de apertura/cierre */
+      #paginaInterior.opening {
+        display: flex;
+      }
+
+      .cuaderno-abierto {
+        will-change: transform, opacity;
+      }
+
+      #paginaInterior.opening .cuaderno-abierto {
+        animation: abrirCuadernoAnim 520ms cubic-bezier(.2,.9,.2,1) forwards;
+      }
+
+      #paginaInterior.closing .cuaderno-abierto {
+        animation: cerrarCuadernoAnim 360ms cubic-bezier(.4,.0,.2,1) forwards;
+      }
+
+      @keyframes abrirCuadernoAnim {
+        from { transform: scale(0.78) translateY(18px); opacity: 0; }
+        60% { transform: scale(1.02) translateY(-6px); opacity: 1; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+
+      @keyframes cerrarCuadernoAnim {
+        from { transform: scale(1) translateY(0); opacity: 1; }
+        to { transform: scale(0.78) translateY(16px); opacity: 0; }
+      }
+
+      .portada.closing {
+        animation: portadaCerrar 360ms ease forwards;
+      }
+
+      .portada.opening {
+        animation: portadaAbrir 420ms ease forwards;
+        display: block;
+      }
+
+      @keyframes portadaCerrar {
+        from { transform: scale(1) translateY(0); opacity: 1; }
+        to { transform: scale(0.9) translateY(-10px); opacity: 0; }
+      }
+
+      @keyframes portadaAbrir {
+        from { transform: scale(0.9) translateY(-8px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+  </style>
+</head>
+<body>
+
+  <div class="portada" id="portada" onclick="abrirCuaderno()">
+    <div class="titulo">
+      <span>N</span><span>O</span><span>T</span><span>E</span> LOVE
+    </div>
+
+    <img class="imagen" src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG20.png" alt="Peluche Kawaii">
+
+    <div class="etiqueta">DEDICADO PARA JOSS♥️</div>
+
+    <img class="imagen" src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG43.png" alt="Sundae Kawaii">
+
+  
+    <div class="decoracion corazon" style="top: 20px; left: 80px;">❤</div>
+    <div class="decoracion estrella" style="top: 50px; right: 50px;">★</div>
+    <div class="decoracion estrella" style="bottom: 80px; left: 40px;">★</div>
+    <div class="decoracion corazon" style="bottom: 60px; right: 80px;">❤</div>
+
+    <div class="inferior">echo por Axel</div>
+  </div>
+
+  <div id="paginaInterior">
+    <button class="cerrar" onclick="cerrarCuaderno()">✿ Cerrar</button>
+    <div class="contenido">
+      <div class="contador-paginas" id="contadorPaginas">Página 1 de 4</div>
+
+      <div class="cuaderno-abierto">
+      <!-- Página 1 -->
+      <div class="pagina active" id="pagina1">
+        <div class="hoja">
+          <h2>✧ Lo que siento...✧</h2>
+
+          <p> No sé exactamente cómo empezar estas palabras no soy muy bueno con ellas, pero necesito decirte lo que llevo dentro. Desde que llegaste a mi vida, algo cambió en mí. No solo ocupas mis pensamientos, sino que llenas mi corazón de una forma que nunca antes había sentido.</p>
+          <img src="pika.webp" 
+                style="width: 70px; border: 4px solid #aeefff; border-radius: 15px; margin: 15px 10px; align-content: center;">
+
+        </div>
+
+        <div class="hoja"> 
+ <h2>Te amo mas de lo que imaginas Joss♥️</h2> 
+  <p> Hay algo en ti que me desarma y me reconstruye al mismo tiempo. Tus palabras tienen el poder de calmar mis días más difíciles, y tu voz, aunque la escuche solo un momento, me acompaña y me recuerda que no estoy solo en este mundo.</p>
+          <img src="love.webp" 
+                style="width: 70px; border: 4px solid #aeefff; border-radius: 15px; margin: 15px 10px; align-items: center;">
+          
+        </div>
+      </div>
+
+      <!-- Página 2 -->
+      <div class="pagina" id="pagina2">
+        <div class="hoja">
+          
+          <h2>✧Feliz Primer Mes Juntos Conejita✧</h2> 
+           <p>Hoy <b>Miercoles 17 de diciembre del 2025</b> cumplimos un mes de nuestra relacion no puedo evitar mirar atrás y sonreír por todo lo que hemos vivido. Cada día a tu lado ha sido una página que hemos escrito con amor, con risas y con una conexión que solo crece con el tiempo.</p>
+
+          <img src="joss.jpeg" 
+               style="width: 70px; border: 4px solid #ffe4f0; border-radius: 15px; margin: 15px 10px;">
+
+        </div>
+        <div class="hoja">
+          <h2>✧ Recuerdos ✧</h2>
+         <p> <p><b>Chamare</b> siento por ti algo tan honesto, anhelo que llegue el dia en que nos podamos ver y poderte decir en persona lo mucho que te amo. </p></p>
+          <br>
+          <p>Poder darte girasoles y tulipanes, cosas tan simples como estar echados viendo pelis, eso me daria a mi la mayor felicidad.</p>
+        <img src="enamorado.webp" 
+                style="width: 70px; border: 4px solid #aeefff; border-radius: 15px; margin: 15px 10px; align-content: center;">
+        </div>
+      </div>
+
+      <!-- Página 3 (editable) -->
+      <div class="pagina" id="pagina3">
+        <div class="hoja">
+          <h2>✧ Resolucion ✧</h2>
+                    <p>Contigo he aprendido que el amor real no es perfecto, pero es auténtico. Esas noches compartidas a tu lado, todas las veces que me pides que te diga que te amo y saber que eso te hace feliz me hace sentir una inmensa felicidad, ese silencio cómodo que solo se logra con quien de verdad te entiende, de verdad hablando con el corazon me gustaria mucho estar contigo para siempre, no me imagino porder conocer a alguien mas que pueda llegar a ser tan especial como tu lo eres para mi. </p>
+        <img src="gatito.webp" 
+                style="width: 70px; border: 4px solid #aeefff; border-radius: 15px; margin: 15px 10px; align-content: center;">
+        </div>
+        <div class="hoja">
+          <h2>✧ Hasta aqui mi resporte 🫡  ✧</h2>
+
+          <img src="yo.jpg" 
+                style="align-items: center; align-self: center; align-content: center; width: 120px; border: 4px solid #aeefff; border-radius: 15px; margin: 15px 10px;">
+          <P>Me gusta todo de ti mailob ♥️</P>
+          <br>
+          <p><b>Te amo muchote, amor mío. </b></p>
+          <p><b>Con mucho amor</b></p>
+          <p><b>Axel tu conejito🐰</b></p>
+
+      </div>
+
+      <!-- Página 4 (editable) -->
+      <div class="pagina" id="pagina4">
+        <div class="hoja">
+          <h2>✧ Página 4 — Escribe aquí ✧</h2>
+          <textarea id="nota_p4_left" style="width:100%;height:420px;font-size:1em;padding:10px;border-radius:8px;" placeholder="Escribe tus notas..."></textarea>
+        </div>
+        <div class="hoja">
+          <h2>✧ ✧</h2>
+          <textarea id="nota_p4_right" style="width:100%;height:420px;font-size:1em;padding:10px;border-radius:8px;" placeholder="Escribe tus notas..."></textarea>
+        </div>
+      </div>
+      </div>
+
+      <div class="navegacion">
+        <button class="btn-nav" id="btnAnterior" onclick="cambiarPagina(-1)">◄</button>
+        <button class="btn-nav" id="btnSiguiente" onclick="cambiarPagina(1)">►</button>
+      </div>
+    </div>
+
+    <script>
+      let currentPage = 1;
+      const totalPages = 3;
+
+      function abrirCuaderno() {
+        const portada = document.getElementById('portada');
+        const pagina = document.getElementById('paginaInterior');
+        // mostrar contenedor y lanzar animación
+        pagina.classList.remove('closing');
+        pagina.style.display = 'flex';
+        // pequeña espera para asegurar que display se aplique antes de animar
+        requestAnimationFrame(() => {
+          pagina.classList.add('opening');
+          portada.classList.add('closing');
+        });
+        // al terminar animación ocultar portada y activar página
+        setTimeout(() => {
+          try { portada.style.display = 'none'; } catch (e) {}
+          // limpiar clases de portada para que esté en estado limpio cuando se vuelva a mostrar
+          pagina.classList.remove('opening');
+          portada.classList.remove('closing');
+          showPage(1);
+          cargarNotas();
+        }, 500);
+      }
+
+      function cerrarCuaderno() {
+        const portada = document.getElementById('portada');
+        const pagina = document.getElementById('paginaInterior');
+        // lanzar animación de cierre
+        pagina.classList.remove('opening');
+        pagina.classList.add('closing');
+        // preparar portada: quitar clase 'closing' si quedó y mostrarla
+        portada.classList.remove('closing');
+        portada.style.display = 'block';
+        // asegurar recálculo y luego iniciar animación de apertura
+        requestAnimationFrame(() => portada.classList.add('opening'));
+        // esperar y ocultar contenedor
+        setTimeout(() => {
+          pagina.style.display = 'none';
+          pagina.classList.remove('closing');
+          // limpiar clase opening para dejar portada en estado normal
+          portada.classList.remove('opening');
+        }, 420);
+      }
+
+      function cambiarPagina(delta) {
+        showPage(currentPage + delta);
+      }
+
+      function showPage(n) {
+        if (n < 1) n = 1;
+        if (n > totalPages) n = totalPages;
+        currentPage = n;
+        for (let i = 1; i <= totalPages; i++) {
+          const el = document.getElementById('pagina' + i);
+          if (el) el.classList.toggle('active', i === n);
+        }
+        document.getElementById('contadorPaginas').textContent = `Página ${n} de ${totalPages}`;
+        updateNavButtons();
+      }
+
+      function updateNavButtons() {
+        document.getElementById('btnAnterior').disabled = (currentPage === 1);
+        document.getElementById('btnSiguiente').disabled = (currentPage === totalPages);
+      }
+
+      function guardarNota(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+      }
+
+      function cargarNotas() {
+        const ids = [
+          ['nota_p3_left','nota_p3_left'],['nota_p3_right','nota_p3_right'],
+          ['nota_p4_left','nota_p4_left'],['nota_p4_right','nota_p4_right']
+        ];
+        ids.forEach(([id,key]) => {
+          const ta = document.getElementById(id);
+          if (!ta) return;
+          const saved = localStorage.getItem(key);
+          if (saved) ta.value = saved;
+          ta.addEventListener('input', (e) => guardarNota(key, e.target.value));
+        });
+      }
+    </script>
+
+</body>
+</html>
